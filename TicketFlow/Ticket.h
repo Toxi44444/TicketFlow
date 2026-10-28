@@ -18,6 +18,9 @@ public:
 	std::string GetDescription()const;
 	Status GetStatus()const;
 	Priority GetPriority()const;
+	//======Сеттеры======
+	void SetStatus(Ticket::Status status);
+	void SetPriority(Ticket::Priority priority);
 private:
 	int id;
 	std::string header;
