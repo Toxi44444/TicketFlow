@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="TicketFlow/TicketFlow.vcxproj" />
+  <Project Path="TicketFlow/TicketFlow.vcxproj" Id="9d12e5ae-26e2-48a1-8555-18ab98b4b2d0" />
 </Solution>

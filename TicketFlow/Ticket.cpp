@@ -43,3 +43,23 @@ void Ticket::SetPriority(Ticket::Priority priority)
 {
 	this->priority = priority;
 }
+
+bool Ticket::SetHeader(std::string header)
+{
+	if (!header.empty())
+	{
+		this->header = header;
+		return true;
+	}
+	return false;
+}
+
+bool Ticket::SetDescription(std::string description)
+{
+	if (!description.empty())
+	{
+		this->description = description;
+		return true;
+	}
+	return false;
+}

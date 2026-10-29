@@ -7,8 +7,19 @@ class TicketManager
 public:
 	int NextID();
 	void CreateTicket(std::string header, std::string description);
+	//Метод чтобы найти тикет по его айди 
+	const Ticket* FindTicket(int id)const;
+	//Перегрузка метода чтобы работать с методами в которых он вызывается и где должно меняться значение
 	Ticket* FindTicket(int id);
 	void ShowAllTickets()const;
+	void ShowTicket(int id)const;
+	void ShowTicketsByStatus(Ticket::Status status)const;
+	void ShowTicketsByPriority(Ticket::Priority priority)const;
+	void ChangeStatus(int id, Ticket::Status status);
+	void ChangePriority(int id, Ticket::Priority priority);
+	void ChangeHeader(int id, std::string newHeader);
+	void ChangeDescription(int id, std::string newDescription);
+	void DeleteTicket(int id);
 private:
 	std::unordered_map<int, Ticket> tickets;
 	int nextID = 1;

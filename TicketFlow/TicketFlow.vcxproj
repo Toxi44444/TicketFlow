@@ -143,6 +143,7 @@
     <ClInclude Include="TicketManager.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="main.cpp" />
     <ClCompile Include="Ticket.cpp" />
     <ClCompile Include="TicketManager.cpp" />
   </ItemGroup>

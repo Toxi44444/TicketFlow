@@ -21,6 +21,8 @@ public:
 	//======Сеттеры======
 	void SetStatus(Ticket::Status status);
 	void SetPriority(Ticket::Priority priority);
+	bool SetHeader(std::string header);
+	bool SetDescription(std::string description);
 private:
 	int id;
 	std::string header;
