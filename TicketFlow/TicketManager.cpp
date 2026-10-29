@@ -239,3 +239,8 @@ void TicketManager::DeleteTicket(int id)
 		std::cout << "Ticket not found!!" << std::endl;
 	}
 }
+
+const std::unordered_map<int, Ticket>& TicketManager::GetTickets() const
+{
+	return tickets;
+}

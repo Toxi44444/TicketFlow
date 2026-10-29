@@ -141,11 +141,13 @@
   <ItemGroup>
     <ClInclude Include="Ticket.h" />
     <ClInclude Include="TicketManager.h" />
+    <ClInclude Include="TicketStorage.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Ticket.cpp" />
     <ClCompile Include="TicketManager.cpp" />
+    <ClCompile Include="TicketStorage.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

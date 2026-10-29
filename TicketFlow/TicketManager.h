@@ -20,6 +20,8 @@ public:
 	void ChangeHeader(int id, std::string newHeader);
 	void ChangeDescription(int id, std::string newDescription);
 	void DeleteTicket(int id);
+	//Геттер чтобы передать наш мап в класс для сохранения/загрузки
+	const std::unordered_map<int,Ticket>& GetTickets()const;
 private:
 	std::unordered_map<int, Ticket> tickets;
 	int nextID = 1;
