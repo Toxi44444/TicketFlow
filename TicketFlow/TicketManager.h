@@ -20,6 +20,9 @@ public:
 	void ChangeHeader(int id, std::string newHeader);
 	void ChangeDescription(int id, std::string newDescription);
 	void DeleteTicket(int id);
+	//Метод который добавляет тикет в мапу.
+	//при загрузке TicketStorage создает тикет и передает этому методу
+	bool AddLoadedTicket(const Ticket&ticket);
 	//Геттер чтобы передать наш мап в класс для сохранения/загрузки
 	const std::unordered_map<int,Ticket>& GetTickets()const;
 private:

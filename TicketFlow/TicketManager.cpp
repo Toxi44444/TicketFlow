@@ -240,6 +240,23 @@ void TicketManager::DeleteTicket(int id)
 	}
 }
 
+bool TicketManager::AddLoadedTicket(const Ticket& ticket)
+{
+	auto it = tickets.find(ticket.GetID());
+	if (it != tickets.end())
+	{
+		return false;
+	}
+	int new_id = ticket.GetID();
+	tickets.emplace(new_id,ticket);
+	if (ticket.GetID()>=nextID)
+	{
+		nextID= ticket.GetID();
+		nextID++;
+	}
+	return true;
+}
+
 const std::unordered_map<int, Ticket>& TicketManager::GetTickets() const
 {
 	return tickets;

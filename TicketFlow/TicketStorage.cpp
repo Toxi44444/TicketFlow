@@ -1,6 +1,7 @@
 #include "TicketStorage.h"
 #include<fstream>
-
+#include<iostream>
+#include <limits>
 bool TicketStorage::Save(const std::unordered_map<int, Ticket>& tickets, const std::string& file_name)
 {
 	std::ofstream fout;
@@ -31,4 +32,56 @@ bool TicketStorage::Save(const std::unordered_map<int, Ticket>& tickets, const s
 		return true;
 	}
 	return false;
+}
+
+bool TicketStorage::Load(TicketManager& manager, const std::string& file_name)
+{
+	int load_id;
+	std::string load_header;
+	std::string load_description;
+	int load_int_status;
+	int load_int_priority;
+	std::ifstream fin;
+	fin.open(file_name);
+	if (!fin.is_open())
+	{
+		return false;
+	}
+	while (fin>>load_id)
+	{
+		//Очень страшная вещь по удалению всех символов
+		//обычный fin.ignore удаляет 1 символ
+		fin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+		std::getline(fin, load_header);
+		std::getline(fin, load_description);
+		fin >> load_int_status;
+		fin >> load_int_priority;
+		//Проверяем на корректное считывание всех данных. Если где то не хватает данных
+		//загрузка завершается
+		if (!fin)
+		{
+			return false;
+		}
+		if (load_int_status < 0 || load_int_status > 2)
+		{
+			return false;
+		}
+		auto status = static_cast<Ticket::Status>(load_int_status);
+		if (load_int_priority < 0 || load_int_priority > 2)
+		{
+			return false;
+		}
+		auto priority = static_cast<Ticket::Priority>(load_int_priority);
+		Ticket load_ticket(load_id, load_header, load_description);
+		load_ticket.SetStatus(status);
+		load_ticket.SetPriority(priority);
+		//Проверяем  успешность на добавление файла в мап. 
+		//Если не добавился тикет завершаем цикл и пишем об ошибке
+		if (!manager.AddLoadedTicket(load_ticket))
+		{
+			return false;
+		}
+	}
+	fin.close();
+	return true;
 }
