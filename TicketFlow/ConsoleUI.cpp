@@ -2,9 +2,11 @@
 #include<iostream>
 #include<string>
 #include"TicketManager.h"
+#include"TicketStorage.h"
+#include<limits>
 
-ConsoleUI::ConsoleUI(TicketManager& tm)
-	:manager(tm)
+ConsoleUI::ConsoleUI(TicketManager& tm, TicketStorage& storage)
+	:manager(tm),storage(storage)
 {
 }
 
@@ -16,8 +18,9 @@ void ConsoleUI::Menu()
 	{
 		std::cout << "===== Menu =====\n"
 			<< "[1] Add ticket\n"
-			<< "[2] Change ticket\n"
-			<< "[3] Show ticket\n"
+			<< "[2] Delete ticket\n"
+			<< "[3] Change ticket\n"
+			<< "[4] Show ticket\n"
 			<< "[0] Save and exit\n";
 		SetColor(Colors::Yellow);
 		std::cout << "Choose option in menu: ";
@@ -30,22 +33,33 @@ void ConsoleUI::Menu()
 			std::string enter_header;
 			std::string enter_description;
 			SetColor(Colors::Yellow);
-			std::cout << "Enter header: ";
+			std::cout << ">> Enter header: ";
 			std::cin.ignore();
 			std::getline(std::cin, enter_header);
-			std::cout << "Enter description: ";
+			std::cout << ">> Enter description: ";
 			std::getline(std::cin, enter_description);
 			ResetColor();
 			ShowOperationResult(manager.CreateTicket(enter_header, enter_description));
 			break;
 		}
 		case 2:
+		{
+			int id;
+			SetColor(Colors::Yellow);
+			std::cout << "Which ID would you like to use to delete the ticket? ";
+			std::cin >> id;
+			ResetColor();
+			ShowOperationResult(manager.DeleteTicket(id));
+			break;
+		}
+		case 3:
 			ChangeTicketMenu();
 			break;
-		case 3:
+		case 4:
 			ShowTicketMenu();
 			break;
 		case 0:
+			ShowOperationResult(storage.Save(manager.GetTickets(), "test.txt"));
 			exit = true;
 			break;
 		default:
@@ -56,71 +70,219 @@ void ConsoleUI::Menu()
 
 void ConsoleUI::ChangeTicketMenu()
 {
-	int choose;
-	std::cout << "===== Change Ticket Menu =====\n"
-		<< "[1] Change header\n"
-		<< "[2] Change description\n"
-		<< "[3] Change status\n"
-		<< "[4] Change priority\n"
-		<< "[0] Exit\n";
-	SetColor(Colors::Yellow);
-	std::cout << "Choose: ";
-	std::cin >> choose;
-	ResetColor();
-	switch (choose)
+	bool exit_change_ticket_menu = false;
+	do
 	{
-	case 1:
-		break;
-	case 2:
-		break;
-	case 3:
-		break;
-	case 4:
-		break;
-	case 0:
-		break;
-	default:
-		break;
-	}
+		int choose;
+		std::cout << "===== Change Ticket Menu =====\n";
+		SetColor(Colors::Red);
+		std::cout << "Status and priority change in a strict order!!!" << std::endl
+			<< "Status: Open -> Check -> Close" << std::endl
+			<< "Priority: Low -> Normal -> High" << std::endl;
+		ResetColor();
+		std::cout << "[1] Change header\n"
+			<< "[2] Change description\n"
+			<< "[3] Change status\n"
+			<< "[4] Change priority\n"
+			<< "[0] Exit\n";
+		SetColor(Colors::Yellow);
+		std::cout << "Choose: ";
+		std::cin >> choose;
+		ResetColor();
+		switch (choose)
+		{
+		case 1:
+		{
+			std::string new_header;
+			int id;
+			SetColor(Colors::Yellow);
+			std::cout << ">> For which ticket ID would you like to change the header? ";
+			std::cin >> id;
+			std::cout << ">> Enter a new header: ";
+			std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+			std::getline(std::cin, new_header);
+			ResetColor();
+			ShowOperationResult(manager.ChangeHeader(id, new_header));
+			break;
+		}
+		case 2:
+		{
+			std::string new_description;
+			int id;
+			SetColor(Colors::Yellow);
+			std::cout << ">> For which ticket ID would you like to change the description? ";
+			std::cin >> id;
+			std::cout << ">> Enter a new description: ";
+			std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+			std::getline(std::cin, new_description);
+			ResetColor();
+			ShowOperationResult(manager.ChangeDescription(id, new_description));
+			break;
+		}
+		case 3:
+		{
+			int id;
+			SetColor(Colors::Yellow);
+			std::cout << ">> For which ticket ID would you like to change status? ";
+			std::cin >> id;
+			ResetColor();
+			auto* ticket = manager.FindTicket(id);
+			if (ticket!=nullptr)
+			{
+				switch (ticket->GetStatus())
+				{
+				case Ticket::Status::Open:
+					ShowOperationResult(manager.ChangeStatus(id, Ticket::Status::Check));
+					break;
+				case Ticket::Status::Check:
+					ShowOperationResult(manager.ChangeStatus(id, Ticket::Status::Close));
+					break;
+				case Ticket::Status::Close:
+					break;
+				}
+			}
+			else
+			{
+				return;
+			}
+			break;
+		}
+		case 4:
+		{
+			int id;
+			SetColor(Colors::Yellow);
+			std::cout << ">> For which ticket ID would you like to change priority? ";
+			std::cin >> id;
+			ResetColor();
+			auto* ticket = manager.FindTicket(id);
+			if (ticket != nullptr)
+			{
+				switch (ticket->GetPriority())
+				{
+				case Ticket::Priority::Low:
+					ShowOperationResult(manager.ChangePriority(id, Ticket::Priority::Normal));
+					break;
+				case Ticket::Priority::Normal:
+					ShowOperationResult(manager.ChangePriority(id, Ticket::Priority::High));
+					break;
+				case Ticket::Priority::High:
+					break;
+				}
+			}
+			else
+			{
+				return;
+			}
+			break;
+		}
+		case 0:
+			exit_change_ticket_menu = true;
+			break;
+		default:
+			break;
+		}
+	} while (!exit_change_ticket_menu);
 }
 
 void ConsoleUI::ShowTicketMenu()
 {
-	int choose;
-	std::cout << "===== Show Ticket Menu =====\n"
-		<< "[1] Show one ticket\n"
-		<< "[2] Show all tickets\n"
-		<< "[3] Show tickets sorted by status\n"
-		<< "[4] Show tickets sorted by priority\n"
-		<< "[0] Exit\n";
-	SetColor(Colors::Yellow);
-	std::cout << "Choose: ";
-	std::cin >> choose;
-	ResetColor();
-	switch (choose)
+	bool exit_in_showticketmenu = false;
+	do
 	{
-	case 1:
-	{
+		int choose;
+		std::cout << "===== Show Ticket Menu =====\n"
+			<< "[1] Show one ticket\n"
+			<< "[2] Show all tickets\n"
+			<< "[3] Show tickets sorted by status\n"
+			<< "[4] Show tickets sorted by priority\n"
+			<< "[0] Exit\n";
 		SetColor(Colors::Yellow);
-		std::cout << "Under which ID should the ticket be displayed? ";
-		int select_id;
-		std::cin >> select_id;
+		std::cout << "Choose: ";
+		std::cin >> choose;
 		ResetColor();
-		ShowTicket(select_id);
-		break;
-	}
-	case 2:
-		ShowAllTickets();
-		break;
-	case 3:
-		break;
-	case 4:
-		break;
-	case 0:
-		break;
-	default:
-		break;
-	}
+		switch (choose)
+		{
+		case 1:
+		{
+			SetColor(Colors::Yellow);
+			std::cout << "Under which ID should the ticket be displayed? ";
+			int select_id;
+			std::cin >> select_id;
+			ResetColor();
+			ShowTicket(select_id);
+			break;
+		}
+		case 2:
+			ShowAllTickets();
+			break;
+		case 3:
+		{
+			int choose_status;
+			std::cout << "[1] Open\n"
+				<< "[2] Check\n"
+				<< "[3] Close\n"
+				<< "Select status: \n";
+			std::cin >> choose_status;
+			switch (choose_status)
+			{
+			case 1:
+				--choose_status;
+				ShowTicketsByStatus(static_cast<Ticket::Status>(choose_status));
+				break;
+			case 2:
+				--choose_status;
+				ShowTicketsByStatus(static_cast<Ticket::Status>(choose_status));
+				break;
+			case 3:
+				--choose_status;
+				ShowTicketsByStatus(static_cast<Ticket::Status>(choose_status));
+				break;
+			default:
+				SetColor(Colors::Red);
+				std::cout << "Invalid number!!" << std::endl;
+				ResetColor();
+				break;
+			}
+			break;
+		}
+		case 4:
+		{
+
+			int choose_priority;
+			std::cout << "[1] Low\n"
+				<< "[2] Normal\n"
+				<< "[3] High\n"
+				<< "Select status: \n";
+			std::cin >> choose_priority;
+			switch (choose_priority)
+			{
+			case 1:
+				--choose_priority;
+				ShowTicketsByStatus(static_cast<Ticket::Status>(choose_priority));
+				break;
+			case 2:
+				--choose_priority;
+				ShowTicketsByStatus(static_cast<Ticket::Status>(choose_priority));
+				break;
+			case 3:
+				--choose_priority;
+				ShowTicketsByStatus(static_cast<Ticket::Status>(choose_priority));
+				break;
+			default:
+				SetColor(Colors::Red);
+				std::cout << "Invalid number!!" << std::endl;
+				ResetColor();
+				break;
+			}
+			break;
+		}
+		case 0:
+			exit_in_showticketmenu = true;
+			break;
+		default:
+			break;
+		}
+	} while (!exit_in_showticketmenu);
 }
 
 void ConsoleUI::ShowInfoAboutTicket(const Ticket& ticket)const

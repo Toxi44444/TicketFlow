@@ -1,6 +1,7 @@
 #pragma once
 #include"Ticket.h"
 class TicketManager;
+class TicketStorage;
 class ConsoleUI
 {
 public:
@@ -8,7 +9,7 @@ public:
 	{
 		Red,Green,Yellow
 	};
-	ConsoleUI(TicketManager&tm);
+	ConsoleUI(TicketManager&tm, TicketStorage& storage);
 	void Menu();
 	void ChangeTicketMenu();
 	void ShowTicketMenu();
@@ -22,5 +23,6 @@ public:
 	void ResetColor()const;
 private:
 	TicketManager& manager;
+	TicketStorage& storage;
 };
 
