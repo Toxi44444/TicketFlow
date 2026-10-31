@@ -2,6 +2,7 @@
 #include<unordered_map>
 #include<string>
 #include"Ticket.h"
+#include"ConsoleUI.h"
 class TicketManager
 {
 public:
@@ -11,10 +12,6 @@ public:
 	const Ticket* FindTicket(int id)const;
 	//Перегрузка метода чтобы работать с методами в которых он вызывается и где должно меняться значение
 	Ticket* FindTicket(int id);
-	void ShowAllTickets()const;
-	void ShowTicket(int id)const;
-	void ShowTicketsByStatus(Ticket::Status status)const;
-	void ShowTicketsByPriority(Ticket::Priority priority)const;
 	void ChangeStatus(int id, Ticket::Status status);
 	void ChangePriority(int id, Ticket::Priority priority);
 	void ChangeHeader(int id, std::string newHeader);

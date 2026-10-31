@@ -82,6 +82,12 @@ bool TicketStorage::Load(TicketManager& manager, const std::string& file_name)
 			return false;
 		}
 	}
+	//Проверка на конец файла. Если все тикеты считались корректно но что то осталось после них
+	//метод завершает свою работу и загружает только то что получилось считать. 
+	if (!fin.eof())
+	{
+		return false;
+	}
 	fin.close();
 	return true;
 }
