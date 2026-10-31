@@ -14,12 +14,12 @@ int Ticket::GetID() const
 	return id;
 }
 
-std::string Ticket::GetHeader() const
+const std::string& Ticket::GetHeader() const
 {
 	return header;
 }
 
-std::string Ticket::GetDescription() const
+const std::string& Ticket::GetDescription() const
 {
 	return description;
 }

@@ -14,8 +14,8 @@ public:
 	Ticket(int id, std::string header, std::string description);
 	//======Геттеры======
 	int GetID()const;
-	std::string GetHeader()const;
-	std::string GetDescription()const;
+	const std::string& GetHeader()const;
+	const std::string& GetDescription()const;
 	Status GetStatus()const;
 	Priority GetPriority()const;
 	//======Сеттеры======

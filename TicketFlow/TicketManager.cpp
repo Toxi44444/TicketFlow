@@ -5,12 +5,13 @@ int TicketManager::NextID()
 	return nextID++;
 }
 
-void TicketManager::CreateTicket(std::string header, std::string description)
+bool TicketManager::CreateTicket(std::string header, std::string description)
 {
 	int id = NextID();
 	//Создаем временный тикет и его передаем в мапу
 	Ticket ticket(id, header, description);
 	tickets.emplace(id, ticket);
+	return true;
 }
 
 const Ticket* TicketManager::FindTicket(int id)const
@@ -39,85 +40,71 @@ Ticket* TicketManager::FindTicket(int id)
 	}
 }
 
-void TicketManager::ChangeStatus(int id, Ticket::Status status)
+bool TicketManager::ChangeStatus(int id, Ticket::Status status)
 //Здесь Ticket::Status status это новый статус  который мы хотим установить
 {
 	auto it = FindTicket(id);
 	if (it == nullptr)
 	{
-		std::cout << "Can't change status" << std::endl;
-		return;
+		return false;
 	}
 	Ticket::Status old_status = it->GetStatus();
 	if (old_status == Ticket::Status::Open && status == Ticket::Status::Check)
 	{
 		it->SetStatus(status);
+		return true;
 	}
 	else if (old_status == Ticket::Status::Check && status == Ticket::Status::Close)
 	{
 		it->SetStatus(status);
+		return true;
 	}
 	else
 	{
-		std::cout << "Status transition is not allowed!" << std::endl;
+		return false;
 	}
 }
 
-void TicketManager::ChangePriority(int id, Ticket::Priority priority)
+bool TicketManager::ChangePriority(int id, Ticket::Priority priority)
 {
 	auto it = FindTicket(id);
 	if (it == nullptr)
 	{
-		std::cout << "Can't change priority" << std::endl;
-		return;
+		return false;
 	}
 	it->SetPriority(priority);
+	return true;
 }
 
-void TicketManager::ChangeHeader(int id, std::string newHeader)
+bool TicketManager::ChangeHeader(int id, std::string newHeader)
 {
 	auto* ticket = FindTicket(id);
 	if (ticket==nullptr)
 	{
-		std::cout << "Ticket not found!" << std::endl;
-		return;
+		return false;
 	}
-	bool success = ticket->SetHeader(newHeader);
-	if (success)
-	{
-		std::cout << "Header successfully changed!" << std::endl;
-		return;
-	}
-	std::cout << "Failed to change!" << std::endl;
+	//так как метод SetHeader возвращает true/false мы можем сразу вернуть этот результат
+	return ticket->SetHeader(newHeader);
 }
 
-void TicketManager::ChangeDescription(int id, std::string newDescription)
+bool TicketManager::ChangeDescription(int id, std::string newDescription)
 {
 	auto* ticket = FindTicket(id);
 	if (ticket == nullptr)
 	{
-		std::cout << "Ticket not found!" << std::endl;
-		return;
+		return false;
 	}
-	bool success = ticket->SetDescription(newDescription);
-	if (success)
-	{
-		std::cout << "Description successfully changed!" << std::endl;
-		return;
-	}
-	std::cout << "Failed to change!" << std::endl;
+	//Аналогично хеддеру
+	return ticket->SetDescription(newDescription);
 }
 
-void TicketManager::DeleteTicket(int id)
+bool TicketManager::DeleteTicket(int id)
 {
 	if (tickets.erase(id))
 	{
-		std::cout << "Ticket successfully deleted" << std::endl;
+		return true;
 	}
-	else
-	{
-		std::cout << "Ticket not found!!" << std::endl;
-	}
+	return false;
 }
 
 bool TicketManager::AddLoadedTicket(const Ticket& ticket)
