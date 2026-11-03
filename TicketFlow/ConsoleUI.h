@@ -1,5 +1,6 @@
 #pragma once
 #include"Ticket.h"
+#include<functional>
 class TicketManager;
 class TicketStorage;
 class ConsoleUI
@@ -16,9 +17,15 @@ public:
 	void ShowInfoAboutTicket(const Ticket&ticket)const;
 	void ShowAllTickets()const;
 	void ShowTicket(int id)const;
-	void ShowTicketsByStatus(Ticket::Status status)const;
-	void ShowTicketsByPriority(Ticket::Priority priority)const;
 	void ShowOperationResult(bool success)const;
+	//Универсальный метод для показа тикетов по статусу и приоритету
+	//должен показать все тикеты, которые удовлетворяют переданному условию.
+	void ShowFilteredTickets(std::function<bool(const Ticket&)>f)const;
+	std::string GetTextInput(std::string msg)const;
+	bool AdvanceTicketStatus(int id);
+	int GetTicketID(std::string msg) const;
+	bool SelectStatus(int choice);
+	bool SelectPriority(int choice);
 	void SetColor(Colors color)const;
 	void ResetColor()const;
 private:
