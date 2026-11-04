@@ -23,7 +23,8 @@ public:
 	void ShowFilteredTickets(std::function<bool(const Ticket&)>f)const;
 	std::string GetTextInput(std::string msg)const;
 	bool AdvanceTicketStatus(int id);
-	int GetTicketID(std::string msg) const;
+	bool AdvanceTicketPriority(int id);
+	bool TryGetIntInput(std::string msg, int& result) const;
 	bool SelectStatus(int choice);
 	bool SelectPriority(int choice);
 	void SetColor(Colors color)const;

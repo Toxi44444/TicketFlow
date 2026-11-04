@@ -12,7 +12,6 @@ ConsoleUI::ConsoleUI(TicketManager& tm, TicketStorage& storage)
 
 void ConsoleUI::Menu()
 {
-	int choose;
 	bool exit = false;
 	do
 	{
@@ -23,22 +22,18 @@ void ConsoleUI::Menu()
 			<< "[4] Show ticket\n"
 			<< "[0] Save and exit\n";
 		SetColor(Colors::Yellow);
-		std::cout << "Choose option in menu: ";
-		std::cin >> choose;
-		ResetColor();
+		int choose; 
+		if (!TryGetIntInput("Choose: ", choose))
+		{
+			ResetColor();
+			return;
+		}
 		switch (choose)
 		{
 		case 1:
 		{
-			std::string enter_header;
-			std::string enter_description;
-			SetColor(Colors::Yellow);
-			std::cout << ">> Enter header: ";
-			std::cin.ignore();
-			std::getline(std::cin, enter_header);
-			std::cout << ">> Enter description: ";
-			std::getline(std::cin, enter_description);
-			ResetColor();
+			std::string enter_header = GetTextInput(">> Enter header: ");
+			std::string enter_description = GetTextInput(">> Enter description: ");
 			ShowOperationResult(manager.CreateTicket(enter_header, enter_description));
 			break;
 		}
@@ -46,9 +41,11 @@ void ConsoleUI::Menu()
 		{
 			int id;
 			SetColor(Colors::Yellow);
-			std::cout << "Which ID would you like to use to delete the ticket? ";
-			std::cin >> id;
-			ResetColor();
+			if (!TryGetIntInput(">> For which ticket ID? ", id))
+			{
+				ResetColor();
+				return;
+			}
 			ShowOperationResult(manager.DeleteTicket(id));
 			break;
 		}
@@ -73,7 +70,6 @@ void ConsoleUI::ChangeTicketMenu()
 	bool exit_change_ticket_menu = false;
 	do
 	{
-		int choose;
 		std::cout << "===== Change Ticket Menu =====\n";
 		SetColor(Colors::Red);
 		std::cout << "Status and priority change in a strict order!!!" << std::endl
@@ -86,15 +82,22 @@ void ConsoleUI::ChangeTicketMenu()
 			<< "[4] Change priority\n"
 			<< "[0] Exit\n";
 		SetColor(Colors::Yellow);
-		std::cout << "Choose: ";
-		std::cin >> choose;
-		ResetColor();
+		int choose;
+		if (!TryGetIntInput("Choose: ", choose))
+		{
+			ResetColor();
+			return;
+		}
 		switch (choose)
 		{
 		case 1:
 		{
 			SetColor(Colors::Yellow);
-			int id = GetTicketID(">> For which ticket ID? ");
+			int id;
+			if (!TryGetIntInput(">> For which ticket ID? ", id))
+			{
+				return;
+			}
 			std::string new_header = GetTextInput(">> Enter a new header: ");
 			ResetColor();
 			ShowOperationResult(manager.ChangeHeader(id, new_header));
@@ -103,7 +106,12 @@ void ConsoleUI::ChangeTicketMenu()
 		case 2:
 		{
 			SetColor(Colors::Yellow);
-			int id = GetTicketID(">> For which ticket ID? ");
+			int id;
+			if (!TryGetIntInput(">> For which ticket ID? ", id))
+			{
+				ResetColor();
+				return;
+			}
 			std::string new_description = GetTextInput(">> Enter a new description: ");
 			ResetColor();
 			ShowOperationResult(manager.ChangeDescription(id, new_description));
@@ -112,53 +120,25 @@ void ConsoleUI::ChangeTicketMenu()
 		case 3:
 		{
 			SetColor(Colors::Yellow);
-			int id = GetTicketID(">> For which ticket ID? ");
-			ResetColor();
-			auto* ticket = manager.FindTicket(id);
-			if (ticket != nullptr)
+			int id;
+			if (!TryGetIntInput(">> For which ticket ID? ", id))
 			{
-				switch (ticket->GetStatus())
-				{
-				case Ticket::Status::Open:
-					ShowOperationResult(manager.ChangeStatus(id, Ticket::Status::Check));
-					break;
-				case Ticket::Status::Check:
-					ShowOperationResult(manager.ChangeStatus(id, Ticket::Status::Close));
-					break;
-				case Ticket::Status::Close:
-					break;
-				}
-			}
-			else
-			{
+				ResetColor();
 				return;
 			}
+			AdvanceTicketStatus(id);
 			break;
 		}
 		case 4:
 		{
 			SetColor(Colors::Yellow);
-			int id = GetTicketID(">> For which ticket ID? ");
-			ResetColor();
-			auto* ticket = manager.FindTicket(id);
-			if (ticket != nullptr)
+			int id;
+			if (!TryGetIntInput(">> For which ticket ID? ", id))
 			{
-				switch (ticket->GetPriority())
-				{
-				case Ticket::Priority::Low:
-					ShowOperationResult(manager.ChangePriority(id, Ticket::Priority::Normal));
-					break;
-				case Ticket::Priority::Normal:
-					ShowOperationResult(manager.ChangePriority(id, Ticket::Priority::High));
-					break;
-				case Ticket::Priority::High:
-					break;
-				}
-			}
-			else
-			{
+				ResetColor();
 				return;
 			}
+			AdvanceTicketPriority(id);
 			break;
 		}
 		case 0:
@@ -175,7 +155,6 @@ void ConsoleUI::ShowTicketMenu()
 	bool exit_in_showticketmenu = false;
 	do
 	{
-		int choose;
 		std::cout << "===== Show Ticket Menu =====\n"
 			<< "[1] Show one ticket\n"
 			<< "[2] Show all tickets\n"
@@ -183,19 +162,24 @@ void ConsoleUI::ShowTicketMenu()
 			<< "[4] Show tickets sorted by priority\n"
 			<< "[0] Exit\n";
 		SetColor(Colors::Yellow);
-		std::cout << "Choose: ";
-		std::cin >> choose;
-		ResetColor();
+		int choose;
+		if (!TryGetIntInput("Choose: ", choose))
+		{
+			ResetColor();
+			return;
+		}
 		switch (choose)
 		{
 		case 1:
 		{
 			SetColor(Colors::Yellow);
-			std::cout << "Under which ID should the ticket be displayed? ";
-			int select_id;
-			std::cin >> select_id;
-			ResetColor();
-			ShowTicket(select_id);
+			int id;
+			if (!TryGetIntInput(">> For which ticket ID? ", id))
+			{
+				ResetColor();
+				return;
+			}
+			ShowTicket(id);
 			break;
 		}
 		case 2:
@@ -203,24 +187,28 @@ void ConsoleUI::ShowTicketMenu()
 			break;
 		case 3:
 		{
-			int choose_status;
 			std::cout << "[1] Open\n"
 				<< "[2] Check\n"
-				<< "[3] Close\n"
-				<< "Select status: ";
-			std::cin >> choose_status;
-			ShowOperationResult(SelectStatus(choose_status));
+				<< "[3] Close\n";
+			int status;
+			if (!TryGetIntInput(">> Select status:  ", status))
+			{
+				return;
+			}
+			ShowOperationResult(SelectStatus(status));
 			break;
 		}
 		case 4:
 		{
-			int choose_priority;
 			std::cout << "[1] Low\n"
 				<< "[2] Normal\n"
-				<< "[3] High\n"
-				<< "Select status: ";
-			std::cin >> choose_priority;
-			ShowOperationResult(SelectPriority(choose_priority));
+				<< "[3] High\n";
+			int prio;
+			if (!TryGetIntInput(">> Select priority:  ", prio))
+			{
+				return;
+			}
+			ShowOperationResult(SelectPriority(prio));
 			break;
 		}
 		case 0:
@@ -363,7 +351,11 @@ bool ConsoleUI::AdvanceTicketStatus(int id)
 			ShowOperationResult(success);
 			return success;
 		case Ticket::Status::Close:
+			SetColor(Colors::Red);
 			std::cout << "The state Close is final and cannot be changed" << std::endl;
+			ResetColor();
+			return false;
+		default:
 			return false;
 		}
 	}
@@ -376,7 +368,41 @@ bool ConsoleUI::AdvanceTicketStatus(int id)
 	}
 }
 
-int ConsoleUI::GetTicketID(std::string msg) const
+bool ConsoleUI::AdvanceTicketPriority(int id)
+{
+	auto* ticket = manager.FindTicket(id);
+	if (ticket != nullptr)
+	{
+		bool success;
+		switch (ticket->GetPriority())
+		{
+		case Ticket::Priority::Low:
+			success = manager.ChangePriority(id, Ticket::Priority::Normal);
+			ShowOperationResult(success);
+			return success;
+		case Ticket::Priority::Normal:
+			success = manager.ChangePriority(id, Ticket::Priority::High);
+			ShowOperationResult(success);
+			return success;
+		case Ticket::Priority::High:
+			SetColor(Colors::Red);
+			std::cout << "The state High is final and cannot be changed" << std::endl;
+			ResetColor();
+			return false;
+		default:
+			return false;
+		}
+	}
+	else
+	{
+		SetColor(Colors::Red);
+		std::cout << "Cant't find ticket!" << std::endl;
+		ResetColor();
+		return false;
+	}
+}
+
+bool ConsoleUI::TryGetIntInput(std::string msg, int& result) const
 {
 	bool isValid = false;
 	int id;
@@ -388,11 +414,17 @@ int ConsoleUI::GetTicketID(std::string msg) const
 		//Так как cin ожидает увидеть инт а текст не может преобразоваться в число, выбрасывается ошибка
 		if (std::cin.fail())
 		{
+			if (std::cin.eof())
+			{
+				return false;
+			}
 			//Очищаем ошибку
 			std::cin.clear();
 			//Затираем пустую строку
 			std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+			SetColor(Colors::Red);
 			std::cout << ">> Enter correct ID!" << std::endl;
+			ResetColor();
 		}
 		else
 		{
@@ -400,7 +432,8 @@ int ConsoleUI::GetTicketID(std::string msg) const
 		}
 	} while (!isValid);
 	std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-	return id;
+	result = id;
+	return true;
 }
 
 bool ConsoleUI::SelectStatus(int choice)
@@ -415,12 +448,7 @@ bool ConsoleUI::SelectStatus(int choice)
 			});
 		return true;
 	}
-	else
-	{
-		SetColor(Colors::Red);
-		ResetColor();
-		return false;
-	}
+	return false;
 }
 
 bool ConsoleUI::SelectPriority(int choice)
@@ -435,12 +463,7 @@ bool ConsoleUI::SelectPriority(int choice)
 			});
 		return true;
 	}
-	else
-	{
-		SetColor(Colors::Red);
-		ResetColor();
-		return false;
-	}
+	return false;
 }
 
 void ConsoleUI::SetColor(Colors color) const

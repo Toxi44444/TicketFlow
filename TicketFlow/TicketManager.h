@@ -5,7 +5,6 @@
 class TicketManager
 {
 public:
-	int NextID();
 	bool CreateTicket(std::string header, std::string description);
 	//Метод чтобы найти тикет по его айди 
 	const Ticket* FindTicket(int id)const;
@@ -22,6 +21,7 @@ public:
 	//Геттер чтобы передать наш мап в класс для сохранения/загрузки
 	const std::unordered_map<int,Ticket>& GetTickets()const;
 private:
+	int NextID();
 	std::unordered_map<int, Ticket> tickets;
 	int nextID = 1;
 };
